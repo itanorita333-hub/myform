@@ -86,7 +86,7 @@ const exampleResume = {
   location: 'Kuala Lumpur, Malaysia',
   summary: 'Profesional berdedikasi dengan pengalaman dalam bidang yang berkaitan. Berkemahiran mengurus tugasan, bekerjasama dalam pasukan dan mencapai sasaran kerja.',
   skills: ['Komunikasi', 'Pengurusan masa', 'Microsoft Office'],
-  experience: [{ company: 'Nama Syarikat', role: 'Jawatan Anda', period: '2022 — Kini', description: 'Terangkan tanggungjawab dan pencapaian utama anda di sini.' }],
+  experience: [{ company: 'Nama Syarikat', role: 'Jawatan Anda', period: '2022 — Kini', salary: '', description: 'Terangkan tanggungjawab dan pencapaian utama anda di sini.' }],
   education: [{ school: 'Nama Institusi', degree: 'Nama kelayakan', period: '2016 — 2020' }],
 }
 
@@ -387,7 +387,7 @@ function App() {
     event.target.value = ''
   }
 
-  const addExperience = () => update('experience', [...resume.experience, { company: 'Nama syarikat', role: 'Jawatan', period: '2020 — 2022', description: 'Terangkan sumbangan dan pencapaian anda.' }])
+  const addExperience = () => update('experience', [...resume.experience, { company: 'Nama syarikat', role: 'Jawatan', period: '2020 — 2022', salary: '', description: 'Terangkan sumbangan dan pencapaian anda.' }])
   const addEducation = () => update('education', [...resume.education, { school: 'Nama institusi', degree: 'Program pengajian', period: '2016 — 2020' }])
   const removeItem = (list, index) => update(list, resume[list].filter((_, itemIndex) => itemIndex !== index))
   const restoreItem = (list, index, item) => {
@@ -712,7 +712,7 @@ function App() {
                     })}><Trash2 size={15} /></button>
                   </div>
                 </div>
-                <div className="field-grid"><Field label="Syarikat" value={item.company} onChange={(value) => updateListItem('experience', index, 'company', value)} /><Field label="Jawatan" value={item.role} onChange={(value) => updateListItem('experience', index, 'role', value)} /><Field label="Tempoh" value={item.period} onChange={(value) => updateListItem('experience', index, 'period', value)} /><label className="field full-field"><span>Penerangan & pencapaian</span><textarea value={item.description} onChange={(event) => updateListItem('experience', index, 'description', event.target.value)} rows="3" /></label></div>
+                <div className="field-grid"><Field label="Syarikat" value={item.company} onChange={(value) => updateListItem('experience', index, 'company', value)} /><Field label="Jawatan" value={item.role} onChange={(value) => updateListItem('experience', index, 'role', value)} /><Field label="Tempoh" value={item.period} onChange={(value) => updateListItem('experience', index, 'period', value)} /><Field label="Gaji terakhir (pilihan)" value={item.salary || ''} onChange={(value) => updateListItem('experience', index, 'salary', value)} type="text" /><label className="field full-field"><span>Penerangan & pencapaian</span><textarea value={item.description} onChange={(event) => updateListItem('experience', index, 'description', event.target.value)} rows="3" /></label></div>
               </div>)}
             </section>
 
@@ -952,7 +952,7 @@ function ResignationEditor({ resignation, update, template, setTemplate }) {
 }
 
 function ResumePreview({ resume, template, accent, font, onPhotoClick }) {
-  return <article className={`resume-paper template-${template}`} style={{ '--accent': accent, '--font-stack': getFontStack(font) }}><header className="resume-header"><div className="resume-identity">{resume.photo && <button className="resume-photo-button" type="button" title="Lihat foto profil" onClick={() => onPhotoClick(resume.photo)}><img className="resume-photo" src={resume.photo} alt="Foto profil" /></button>}<div><h2>{resume.fullName}</h2><p className="resume-role">{resume.role}</p></div></div><div className="contact-list"><span>{resume.email}</span><span>{resume.phone}</span>{resume.address && <span>{resume.address}</span>}{resume.postcode && <span>{resume.postcode}</span>}<span>{resume.location}</span><span>{resume.age} tahun · {resume.status}</span><span>{resume.website}</span></div></header><div className="resume-body"><section className="resume-section intro-section"><h3>Profil</h3><p>{resume.summary}</p></section><section className="resume-section"><h3>Pengalaman</h3>{resume.experience.map((item, index) => <div className="resume-item" key={`${item.company}-${index}`}><div className="item-meta"><strong>{item.company}</strong><span>{item.period}</span></div><div><h4>{item.role}</h4><p>{item.description}</p></div></div>)}</section><section className="resume-section"><h3>Pendidikan</h3>{resume.education.map((item, index) => <div className="resume-item education-item" key={`${item.school}-${index}`}><div className="item-meta"><strong>{item.school}</strong><span>{item.period}</span></div><h4>{item.degree}</h4></div>)}</section><section className="resume-section skills-section"><h3>Kemahiran</h3><div className="skill-list">{resume.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></section></div><footer className="resume-footer"><span>{resume.fullName}</span><span>form.studio</span></footer></article>
+  return <article className={`resume-paper template-${template}`} style={{ '--accent': accent, '--font-stack': getFontStack(font) }}><header className="resume-header"><div className="resume-identity">{resume.photo && <button className="resume-photo-button" type="button" title="Lihat foto profil" onClick={() => onPhotoClick(resume.photo)}><img className="resume-photo" src={resume.photo} alt="Foto profil" /></button>}<div><h2>{resume.fullName}</h2><p className="resume-role">{resume.role}</p></div></div><div className="contact-list"><span>{resume.email}</span><span>{resume.phone}</span>{resume.address && <span>{resume.address}</span>}{resume.postcode && <span>{resume.postcode}</span>}<span>{resume.location}</span><span>{resume.age} tahun · {resume.status}</span><span>{resume.website}</span></div></header><div className="resume-body"><section className="resume-section intro-section"><h3>Profil</h3><p>{resume.summary}</p></section><section className="resume-section"><h3>Pengalaman</h3>{resume.experience.map((item, index) => <div className="resume-item" key={`${item.company}-${index}`}><div className="item-meta"><strong>{item.company}</strong><span>{item.period}</span></div><div><h4>{item.role}</h4><p>{item.description}</p>{item.salary && <p className="resume-salary">Gaji terakhir: {item.salary}</p>}</div></div>)}</section><section className="resume-section"><h3>Pendidikan</h3>{resume.education.map((item, index) => <div className="resume-item education-item" key={`${item.school}-${index}`}><div className="item-meta"><strong>{item.school}</strong><span>{item.period}</span></div><h4>{item.degree}</h4></div>)}</section><section className="resume-section skills-section"><h3>Kemahiran</h3><div className="skill-list">{resume.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></section></div><footer className="resume-footer"><span>{resume.fullName}</span><span>form.studio</span></footer></article>
 }
 
 function LegacyResignationPreview({ resignation }) {
