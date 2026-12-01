@@ -45,6 +45,8 @@ const initialResume = {
   skills: [],
   experience: [],
   education: [],
+  drivingLicence: '',
+  drivingLicenceExpiryDate: '',
 }
 
 const initialResignation = {
@@ -735,8 +737,16 @@ function App() {
               </div>)}
             </section>
 
+            <section className="form-section" id="sec-driving-licence">
+              <div className="section-label"><span>04</span><h2>Maklumat tambahan</h2></div>
+              <div className="field-grid">
+                <Field label="Lesen memandu (pilihan)" value={resume.drivingLicence || ''} onChange={(value) => update('drivingLicence', value)} />
+                <Field label="Tarikh tamat tempoh lesen (pilihan)" value={resume.drivingLicenceExpiryDate || ''} onChange={(value) => update('drivingLicenceExpiryDate', value)} type="date" />
+              </div>
+            </section>
+
             <section className="form-section" id="sec-skills">
-              <div className="section-label"><span>04</span><h2>Kemahiran</h2></div>
+              <div className="section-label"><span>05</span><h2>Kemahiran</h2></div>
               <div className="skills-editor">
                 <label className="field full-field">
                   <span>Tambah kemahiran</span>
@@ -951,8 +961,16 @@ function ResignationEditor({ resignation, update, template, setTemplate }) {
   return <div className="resignation-editor"><div className="panel-heading"><div><p className="eyebrow">Letter builder</p><h1>Surat resign yang profesional.</h1></div><div className="profile-chip"><FilePenLine size={16} /></div></div><p className="editor-intro">Lengkapkan maklumat di bawah. Surat anda akan dikemas kini secara live.</p><section className="form-section"><div className="section-label"><span>01</span><h2>Maklumat surat</h2></div><div className="field-grid"><Field label="Nama penuh" value={resignation.fullName} onChange={(value) => update('fullName', value)} /><Field label="Jawatan" value={resignation.role} onChange={(value) => update('role', value)} /><Field label="Nama syarikat" value={resignation.company} onChange={(value) => update('company', value)} /><Field label="Kepada / manager" value={resignation.manager} onChange={(value) => update('manager', value)} /><Field label="Tarikh surat" value={resignation.date} onChange={(value) => update('date', value)} /><Field label="Hari terakhir bekerja" value={resignation.lastDay} onChange={(value) => update('lastDay', value)} /><label className="field full-field"><span>Tempoh notis</span><select value={resignation.notice} onChange={(event) => update('notice', event.target.value)}><option>24 jam</option><option>7 hari</option><option>14 hari</option><option>30 hari</option><option>60 hari</option><option>Lain-lain</option></select></label></div></section><section className="form-section"><div className="section-label"><span>02</span><h2>Alasan ringkas</h2></div><label className="field full-field"><span>Alasan berhenti</span><textarea value={resignation.reason} onChange={(event) => update('reason', event.target.value)} rows="5" /></label></section><section className="form-section"><div className="section-label"><span>03</span><h2>Pilih gaya surat</h2></div><div className="template-list">{resignationTemplates.map((item) => <button key={item.id} className={`template-option ${template === item.id ? 'selected' : ''}`} onClick={() => setTemplate(item.id)}><span className={`letter-style-swatch ${item.id}`}><FilePenLine size={18} /></span><span><strong>{item.label}</strong><small>{item.description}</small></span>{template === item.id && <Check size={16} className="template-check" />}</button>)}</div></section></div>
 }
 
+function formatResumeDate(date) {
+  const [year, month, day] = date.split('-').map(Number)
+  const parsedDate = new Date(year, month - 1, day)
+  return Number.isNaN(parsedDate.getTime())
+    ? date
+    : parsedDate.toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
 function ResumePreview({ resume, template, accent, font, onPhotoClick }) {
-  return <article className={`resume-paper template-${template}`} style={{ '--accent': accent, '--font-stack': getFontStack(font) }}><header className="resume-header"><div className="resume-identity">{resume.photo && <button className="resume-photo-button" type="button" title="Lihat foto profil" onClick={() => onPhotoClick(resume.photo)}><img className="resume-photo" src={resume.photo} alt="Foto profil" /></button>}<div><h2>{resume.fullName}</h2><p className="resume-role">{resume.role}</p></div></div><div className="contact-list"><span>{resume.email}</span><span>{resume.phone}</span>{resume.address && <span>{resume.address}</span>}{resume.postcode && <span>{resume.postcode}</span>}<span>{resume.location}</span><span>{resume.age} tahun · {resume.status}</span><span>{resume.website}</span></div></header><div className="resume-body"><section className="resume-section intro-section"><h3>Profil</h3><p>{resume.summary}</p></section><section className="resume-section"><h3>Pengalaman</h3>{resume.experience.map((item, index) => <div className="resume-item" key={`${item.company}-${index}`}><div className="item-meta"><strong>{item.company}</strong><span>{item.period}</span></div><div><h4>{item.role}</h4><p>{item.description}</p>{item.salary && <p className="resume-salary">Gaji terakhir: {item.salary}</p>}</div></div>)}</section><section className="resume-section"><h3>Pendidikan</h3>{resume.education.map((item, index) => <div className="resume-item education-item" key={`${item.school}-${index}`}><div className="item-meta"><strong>{item.school}</strong><span>{item.period}</span></div><h4>{item.degree}</h4></div>)}</section><section className="resume-section skills-section"><h3>Kemahiran</h3><div className="skill-list">{resume.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></section></div><footer className="resume-footer"><span>{resume.fullName}</span><span>form.studio</span></footer></article>
+  return <article className={`resume-paper template-${template}`} style={{ '--accent': accent, '--font-stack': getFontStack(font) }}><header className="resume-header"><div className="resume-identity">{resume.photo && <button className="resume-photo-button" type="button" title="Lihat foto profil" onClick={() => onPhotoClick(resume.photo)}><img className="resume-photo" src={resume.photo} alt="Foto profil" /></button>}<div><h2>{resume.fullName}</h2><p className="resume-role">{resume.role}</p></div></div><div className="contact-list"><span>{resume.email}</span><span>{resume.phone}</span>{resume.address && <span>{resume.address}</span>}{resume.postcode && <span>{resume.postcode}</span>}<span>{resume.location}</span><span>{resume.age} tahun · {resume.status}</span><span>{resume.website}</span></div></header><div className="resume-body"><section className="resume-section intro-section"><h3>Profil</h3><p>{resume.summary}</p></section><section className="resume-section"><h3>Pengalaman</h3>{resume.experience.map((item, index) => <div className="resume-item" key={`${item.company}-${index}`}><div className="item-meta"><strong>{item.company}</strong><span>{item.period}</span></div><div><h4>{item.role}</h4><p>{item.description}</p>{item.salary && <p className="resume-salary">Gaji terakhir: {item.salary}</p>}</div></div>)}</section><section className="resume-section"><h3>Pendidikan</h3>{resume.education.map((item, index) => <div className="resume-item education-item" key={`${item.school}-${index}`}><div className="item-meta"><strong>{item.school}</strong><span>{item.period}</span></div><h4>{item.degree}</h4></div>)}</section>{(resume.drivingLicence || resume.drivingLicenceExpiryDate) && <section className="resume-section"><h3>Maklumat Tambahan</h3><div className="resume-item education-item">{resume.drivingLicence && <><h4>Lesen Memandu</h4><p>{resume.drivingLicence}</p></>}{resume.drivingLicenceExpiryDate && <p>Tamat tempoh: {formatResumeDate(resume.drivingLicenceExpiryDate)}</p>}</div></section>}<section className="resume-section skills-section"><h3>Kemahiran</h3><div className="skill-list">{resume.skills.map((skill) => <span key={skill}>{skill}</span>)}</div></section></div><footer className="resume-footer"><span>{resume.fullName}</span><span>form.studio</span></footer></article>
 }
 
 function LegacyResignationPreview({ resignation }) {
